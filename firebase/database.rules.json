@@ -103,6 +103,58 @@
         }
       }
     },
+    "quiz": {
+      "game": {
+        ".read": true,
+        ".write": "auth != null && root.child('hostClaims').child(auth.uid).exists()",
+        "round": {
+          ".validate": "newData.isString()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      "rounds": {
+        "$r": {
+          "plays": {
+            ".read": "auth != null && root.child('hostClaims').child(auth.uid).exists()",
+            "$playId": {
+              "owner": {
+                ".write": "auth != null && !data.exists() && newData.val() === auth.uid && ($r === root.child('quiz/game/round').val() || (!root.child('quiz/game/round').exists() && $r === '1'))",
+                ".validate": "newData.isString()"
+              },
+              "nick": {
+                ".write": "auth != null && !data.exists() && newData.parent().child('owner').val() === auth.uid && ($r === root.child('quiz/game/round').val() || (!root.child('quiz/game/round').exists() && $r === '1'))",
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
+              },
+              "startedAt": {
+                ".write": "auth != null && !data.exists() && newData.parent().child('owner').val() === auth.uid && ($r === root.child('quiz/game/round').val() || (!root.child('quiz/game/round').exists() && $r === '1'))",
+                ".validate": "newData.isNumber()"
+              },
+              "finishedAt": {
+                ".write": "auth != null && !data.exists() && newData.parent().child('owner').val() === auth.uid && ($r === root.child('quiz/game/round').val() || (!root.child('quiz/game/round').exists() && $r === '1'))",
+                ".validate": "newData.isNumber()"
+              },
+              "key": {
+                "$q": {
+                  ".write": "auth != null && !data.exists() && newData.parent().parent().child('owner').val() === auth.uid && ($r === root.child('quiz/game/round').val() || (!root.child('quiz/game/round').exists() && $r === '1'))",
+                  ".validate": "newData.val() === 'A' || newData.val() === 'B'"
+                }
+              },
+              "answers": {
+                "$q": {
+                  ".write": "auth != null && !data.exists() && newData.parent().parent().child('owner').val() === auth.uid && ($r === root.child('quiz/game/round').val() || (!root.child('quiz/game/round').exists() && $r === '1'))",
+                  ".validate": "newData.val() === 'A' || newData.val() === 'B'"
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      }
+    },
     "secret": {
       ".read": false,
       ".write": false,

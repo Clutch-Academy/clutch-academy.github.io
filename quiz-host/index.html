@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>Car parts: pass or fail — host</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --lavender:#F1EDF8; --white:#FFFFFF; --plum:#550E30; --red:#FF464C;
+  --red-2:#F43535; --red-3:#DF0C00; --ink:#191919; --line:#DCDCDC;
+  --grey-1:#F3F3F3; --muted:#6B5A63; --pass:#0E8A43;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--lavender);color:var(--ink);
+  font-family:'Circular','Poppins',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.45;padding:22px 18px 40px}
+.wrap{max-width:1080px;margin:0 auto}
+header{text-align:center;margin-bottom:20px}
+.eyebrow{display:inline-block;background:var(--red);color:#fff;font-size:.66rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;padding:5px 13px;border-radius:999px}
+h1{font-size:clamp(1.5rem,4vw,2.2rem);margin:10px 0 0;color:var(--plum);font-weight:700}
+.sub{color:var(--muted);font-size:.93rem;margin:6px 0 0}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px}
+.card h2{margin:0 0 4px;color:var(--plum);font-size:1.15rem;font-weight:700}
+.card p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
+label{display:block;font-weight:600;color:var(--plum);font-size:.86rem;margin:0 0 6px}
+input[type=password],input[type=text]{width:100%;font:inherit;padding:13px 15px;border:1.5px solid var(--line);
+  border-radius:12px;color:var(--plum);font-weight:500}
+input:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(255,70,76,.16)}
+.btn{display:inline-block;font:inherit;font-weight:700;padding:13px 20px;border:0;border-radius:12px;
+  background:var(--red);color:#fff;cursor:pointer}
+.btn:hover{background:var(--red-2)}
+.btn[disabled]{background:var(--line);color:#8C8C8C;cursor:default}
+.btn.ghost{background:transparent;color:var(--plum);border:1.5px solid var(--line);font-weight:600}
+.btn.ghost:hover{background:var(--grey-1)}
+.btn.block{display:block;width:100%;margin-top:14px}
+.msg{margin-top:12px;padding:11px 13px;border-radius:10px;font-size:.9rem;font-weight:600;display:none}
+.msg.err{display:block;background:#ffebee;color:var(--red-3)}
+.msg.good{display:block;background:#E7F5EC;color:#0B6B34}
+.cols{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+@media (max-width:820px){.cols{grid-template-columns:1fr}}
+#qrbox{display:flex;justify-content:center;padding:10px 0}
+#qrbox img,#qrbox canvas{width:100%;max-width:240px;height:auto}
+.joinurl{display:block;text-align:center;font-size:.84rem;font-weight:600;color:var(--plum);
+  word-break:break-all;margin-top:6px}
+.stats{display:flex;gap:10px;margin-bottom:16px}
+.stats div{flex:1;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:14px 10px;
+  text-align:center}
+.stats .n{font-size:1.7rem;font-weight:700;color:var(--plum);line-height:1}
+.stats .k{font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+  margin-top:5px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th{text-align:left;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);padding:0 8px 9px;border-bottom:1px solid var(--line)}
+th.num,td.num{text-align:right}
+td{padding:11px 8px;border-bottom:1px solid var(--line);color:var(--plum);font-weight:600}
+tr:last-child td{border-bottom:0}
+td.pos{color:var(--muted);font-weight:700;width:38px}
+td.sc{color:var(--pass);font-weight:700}
+td.t{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.playing{display:inline-block;background:var(--lavender);color:var(--plum);font-size:.68rem;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;margin-left:8px}
+.empty{color:var(--muted);font-size:.92rem;padding:18px 0;text-align:center}
+.missed{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.missed .row{display:flex;align-items:center;gap:10px;font-size:.9rem}
+.missed .nm{flex:1;color:var(--plum);font-weight:600}
+.missed .meter{flex:0 0 120px;height:8px;background:var(--grey-1);border-radius:999px;overflow:hidden}
+.missed .meter i{display:block;height:100%;background:var(--red);border-radius:999px}
+.missed .pc{flex:0 0 46px;text-align:right;font-weight:700;color:var(--red-3);font-size:.86rem}
+.hide{display:none!important}
+.foot{text-align:center;color:var(--muted);font-size:.78rem;padding-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Host</span>
+    <h1>Car parts: pass or fail</h1>
+    <p class="sub">Live leaderboard. Keep this on your own screen.</p>
+  </header>
+
+  <!-- unlock -->
+  <section id="setup" class="card">
+    <h2>Unlock the leaderboard</h2>
+    <p>The host key is the value at <code>secret/hostKey</code> in the Firebase console.
+       It is remembered on this browser, so you only type it once.</p>
+    <label for="hkey">Host key</label>
+    <input id="hkey" type="password" autocomplete="off">
+    <button class="btn block" id="connect">Unlock</button>
+    <div class="msg" id="setupMsg"></div>
+  </section>
+
+  <!-- main -->
+  <div id="main" class="hide">
+    <div class="cols">
+      <div>
+        <section class="card">
+          <h2>Players scan this</h2>
+          <p>It opens the quiz. No sign-in, no app.</p>
+          <div id="qrbox"></div>
+          <a class="joinurl" id="joinurl" href="#" target="_blank" rel="noopener"></a>
+        </section>
+        <section class="card">
+          <h2>Round</h2>
+          <p id="roundNote">Clearing starts a fresh leaderboard. Nothing is deleted — past rounds stay in the database.</p>
+          <button class="btn ghost block" id="newRound">Start a new round</button>
+          <div class="msg" id="actMsg"></div>
+        </section>
+      </div>
+
+      <div>
+        <div class="stats">
+          <div><div class="n" id="sPlays">0</div><div class="k">Plays</div></div>
+          <div><div class="n" id="sPeople">0</div><div class="k">People</div></div>
+          <div><div class="n" id="sAvg">—</div><div class="k">Average score</div></div>
+        </div>
+
+        <section class="card">
+          <h2>Leaderboard</h2>
+          <p>Best score first, then whoever finished quickest.</p>
+          <div id="board"><div class="empty">Nobody has played this round yet.</div></div>
+        </section>
+
+        <section class="card">
+          <h2>Most missed</h2>
+          <p>Which pairs are catching people out.</p>
+          <div class="missed" id="missed"><div class="empty">No answers yet.</div></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">Clutch Academy</div>
+</div>
+
+<script src="../vendor/qrcode.min.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import { firebaseConfig } from "/firebase-config.js";
+import { QUESTIONS, liveQuestions, grade, percent, rankPlays } from "/quiz-questions.js";
+
+const el = (id) => document.getElementById(id);
+function note(node, text, kind) {
+  node.className = 'msg' + (text ? ' ' + (kind || 'err') : '');
+  node.textContent = text || '';
+}
+
+let DB = null, UID = null, round = '1', plays = {};
+const live = {};
+function watch(key, path, cb) {
+  if (live[key] && live[key].path === path) return;
+  if (live[key]) live[key].off();
+  live[key] = { path, off: onValue(ref(DB, path), (s) => cb(s.val()), () => {
+    if (live[key] && live[key].path === path) live[key] = null;
+    setTimeout(() => { if (!live[key]) watch(key, path, cb); }, 1500);
+  }) };
+}
+
+/* ---- the players' URL, derived from this page's own address ------------ */
+function playerUrl() {
+  const p = location.pathname;
+  let base;
+  if (/quiz-host\.html$/.test(p))   base = p.replace(/quiz-host\.html$/, 'quiz.html');
+  else if (/quiz-host\/?$/.test(p)) base = p.replace(/quiz-host\/?$/, 'quiz/');
+  else                              base = p.replace(/[^/]*$/, 'quiz.html');
+  return location.origin + base;
+}
+let qrFor = '';
+function drawQR(url) {
+  if (qrFor === url || typeof QRCode === 'undefined') return;
+  qrFor = url;
+  el('qrbox').innerHTML = '';
+  new QRCode(el('qrbox'), {
+    text: url, width: 440, height: 440,
+    colorDark: '#550E30', colorLight: '#FFFFFF',
+    correctLevel: QRCode.CorrectLevel.L
+  });
+  el('joinurl').href = url;
+  el('joinurl').textContent = url.replace(/^https?:\/\//, '');
+}
+
+/* ---- turn raw plays into a board --------------------------------------- */
+const QS = liveQuestions(QUESTIONS);
+
+function rows() {
+  return Object.keys(plays || {}).map(id => {
+    const p = plays[id] || {};
+    const g = grade(p.answers, p.key);
+    const done = typeof p.finishedAt === 'number' && typeof p.startedAt === 'number';
+    return {
+      id,
+      nick: p.nick || '—',
+      correct: g.correct,
+      total: g.total,
+      answered: g.answered,
+      finished: done,
+      elapsed: done ? (p.finishedAt - p.startedAt) : null
+    };
+  });
+}
+
+function clock(ms) {
+  if (ms === null || ms === undefined) return '—';
+  const s = Math.max(0, Math.round(ms / 1000));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+
+function render() {
+  drawQR(playerUrl());
+  const all = rows();
+  const ranked = rankPlays(all);
+
+  el('sPlays').textContent = all.length;
+  el('sPeople').textContent = new Set(all.map(r => r.nick.toLowerCase())).size;
+  const finished = all.filter(r => r.finished && r.total);
+  el('sAvg').textContent = finished.length
+    ? percent(finished.reduce((n, r) => n + r.correct, 0),
+              finished.reduce((n, r) => n + r.total, 0)) + '%'
+    : '—';
+
+  const box = el('board');
+  if (!ranked.length) {
+    box.innerHTML = '<div class="empty">Nobody has played this round yet.</div>';
+  } else {
+    const t = document.createElement('table');
+    t.innerHTML = '<thead><tr><th></th><th>Name</th><th class="num">Score</th>' +
+                  '<th class="num">Time</th></tr></thead>';
+    const tb = document.createElement('tbody');
+    ranked.forEach((r, i) => {
+      const tr = document.createElement('tr');
+      const pos = document.createElement('td'); pos.className = 'pos'; pos.textContent = i + 1;
+      const nm  = document.createElement('td');
+      nm.textContent = r.nick;
+      if (!r.finished) {
+        const b = document.createElement('span');
+        b.className = 'playing'; b.textContent = 'playing';
+        nm.appendChild(b);
+      }
+      const sc = document.createElement('td');
+      sc.className = 'sc num'; sc.textContent = r.correct + ' / ' + r.total;
+      const tm = document.createElement('td');
+      tm.className = 't num'; tm.textContent = clock(r.elapsed);
+      tr.appendChild(pos); tr.appendChild(nm); tr.appendChild(sc); tr.appendChild(tm);
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    box.innerHTML = ''; box.appendChild(t);
+  }
+
+  // Most missed, per question index.
+  const seen = QS.map(() => 0), wrong = QS.map(() => 0);
+  Object.keys(plays || {}).forEach(id => {
+    const p = plays[id] || {};
+    const a = p.answers || {}, k = p.key || {};
+    Object.keys(k).forEach(q => {
+      const i = Number(q);
+      if (!(i in seen)) return;
+      if (a[q] === undefined || a[q] === null) return;
+      seen[i]++;
+      if (a[q] !== k[q]) wrong[i]++;
+    });
+  });
+  const mbox = el('missed');
+  if (!seen.some(n => n > 0)) {
+    mbox.innerHTML = '<div class="empty">No answers yet.</div>';
+  } else {
+    mbox.innerHTML = '';
+    QS.forEach((q, i) => {
+      const pc = seen[i] ? Math.round((wrong[i] / seen[i]) * 100) : 0;
+      const row = document.createElement('div'); row.className = 'row';
+      const nm = document.createElement('span'); nm.className = 'nm';
+      nm.textContent = q.part + ' (' + wrong[i] + ' of ' + seen[i] + ')';
+      const mt = document.createElement('span'); mt.className = 'meter';
+      const fill = document.createElement('i'); fill.style.width = pc + '%';
+      mt.appendChild(fill);
+      const pct = document.createElement('span'); pct.className = 'pc'; pct.textContent = pc + '%';
+      row.appendChild(nm); row.appendChild(mt); row.appendChild(pct);
+      mbox.appendChild(row);
+    });
+  }
+}
+
+/* ---- controls ----------------------------------------------------------- */
+el('newRound').addEventListener('click', async () => {
+  if (!confirm('Start a new round? The leaderboard clears for everyone.')) return;
+  el('newRound').disabled = true;
+  try {
+    await set(ref(DB, 'quiz/game/round'), String(Date.now()));
+    note(el('actMsg'), 'New round started.', 'good');
+  } catch (e) {
+    note(el('actMsg'), 'That was refused — check the host key and that the rules are published.');
+  }
+  el('newRound').disabled = false;
+});
+
+/* ---- unlock ------------------------------------------------------------- */
+async function claim(key) {
+  await set(ref(DB, 'hostClaims/' + UID), key);   // rejected unless the key is right
+  try { localStorage.setItem('quizHostKey', key); } catch (e) {}
+  el('setup').classList.add('hide');
+  el('main').classList.remove('hide');
+  watch('round', 'quiz/game/round', (v) => {
+    round = v || '1';
+    plays = {};
+    watch('plays', 'quiz/rounds/' + round + '/plays', (p) => { plays = p || {}; render(); });
+    render();
+  });
+  render();
+}
+
+el('connect').addEventListener('click', async () => {
+  const k = el('hkey').value.trim();
+  if (!k) { note(el('setupMsg'), 'Paste the host key'); return; }
+  el('connect').disabled = true;
+  try { await claim(k); note(el('setupMsg'), ''); }
+  catch (e) { note(el('setupMsg'), 'That key was refused. It is the value at secret/hostKey in the Firebase console.'); }
+  el('connect').disabled = false;
+});
+el('hkey').addEventListener('keydown', e => { if (e.key === 'Enter') el('connect').click(); });
+
+(async function () {
+  let app;
+  try { app = initializeApp(firebaseConfig); }
+  catch (e) { note(el('setupMsg'), 'Firebase config is missing from this site.'); return; }
+  DB = getDatabase(app);
+  try { UID = (await signInAnonymously(getAuth(app))).user.uid; }
+  catch (e) { note(el('setupMsg'), 'Could not sign in: ' + (e && e.code ? e.code : e)); return; }
+  drawQR(playerUrl());
+  let saved = '';
+  try { saved = localStorage.getItem('quizHostKey') || ''; } catch (e) {}
+  if (saved) { try { await claim(saved); } catch (e) {} }
+})();
+</script>
+</body>
+</html>

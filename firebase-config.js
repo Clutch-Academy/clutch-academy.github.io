@@ -1,4 +1,4 @@
-// Firebase project settings for the Name the Mascot game.
+// Firebase project settings for the Clutch Academy live games.
 // These are meant to be public — they ship inside the page. What protects the
 // game is firebase/database.rules.json, not hiding this file.
 // Analytics is deliberately left out: the game doesn't need it.

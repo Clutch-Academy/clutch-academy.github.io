@@ -89,10 +89,36 @@ export function layOut(question, coin) {
   };
 }
 
+/**
+ * Decide which slot passes for each question in one play.
+ *
+ * Tossing a separate coin per question is fair but streaky: with three
+ * questions, one play in eight puts every right answer on the same side, and
+ * the person who gets that play walks away certain the answer is always B.
+ * So the sides are dealt instead of tossed — as near half and half as the
+ * count allows, then shuffled. Which side gets the spare one, on an odd
+ * count, is itself a coin toss.
+ */
+export function balancedKeys(n, rand) {
+  const r = rand || Math.random;
+  if (n <= 0) return [];
+  const aCount = Math.floor(n / 2) + ((n % 2 === 1 && r() < 0.5) ? 1 : 0);
+  const keys = [];
+  for (let i = 0; i < n; i++) keys.push(i < aCount ? 'A' : 'B');
+  for (let i = keys.length - 1; i > 0; i--) {      // Fisher-Yates
+    const j = Math.floor(r() * (i + 1));
+    const tmp = keys[i]; keys[i] = keys[j]; keys[j] = tmp;
+  }
+  return keys;
+}
+
 /** Build a whole play. `rand` defaults to Math.random; inject it to test. */
 export function layOutPlay(list, rand) {
   const r = rand || Math.random;
-  return liveQuestions(list).map(q => layOut(q, r()));
+  const qs = liveQuestions(list);
+  const keys = balancedKeys(qs.length, r);
+  // layOut takes a coin, so hand it one that lands on the side already dealt.
+  return qs.map((q, i) => layOut(q, keys[i] === 'A' ? 0 : 1));
 }
 
 /**

@@ -53,6 +53,11 @@ Everything lives in `quiz-questions.js`. One entry per pair:
 - `enabled: false` keeps a pair in the file but out of the game.
 - Left and right are shuffled per play, so nobody can learn that the answer is
   always on one side. The answer key follows the photo, not the slot.
+- The sides are **dealt, not tossed**: within one play they come out as near
+  half-and-half as the question count allows, then shuffled. A separate coin per
+  question is fair on average but streaky — with three questions, one play in
+  eight put every right answer on the same side, which is enough for someone to
+  walk away certain it is always B.
 
 **Back lights is currently `enabled: false`** — nobody has confirmed which of its two
 photos passes, so it is held out rather than shipped as a coin toss. Set it to `true`

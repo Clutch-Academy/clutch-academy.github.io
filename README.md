@@ -9,8 +9,9 @@ Static pages, no build step beyond `./build.sh`.
 
 Two photos of the same part, side by side. One is in acceptable condition, one
 isn't. Tap the good one and a green **PASS** lands on the photo you tapped; tap
-the wrong one and it's a red **FAIL**. Four questions, a score at the end, and
-Play again for the next person in the queue.
+the wrong one and it's a red **FAIL**. A score at the end, then Play again for
+the next person in the queue. The number of questions follows the list in
+`quiz-questions.js` — nothing else counts them.
 
 Built for a stall: people arrive one at a time, play on their own phone, and
 nobody signs in. The host watches a live leaderboard on their own screen.

@@ -1,17 +1,29 @@
 # Clutch Academy live games
 
-Audience games for Clutch Academy sessions. Static pages, no build step.
+Static pages, no build step beyond `./build.sh`.
 
-- **[Name the Mascot — presenter](https://clutch-academy.github.io/mascot-host/)**
-- **[Name the Mascot — players](https://clutch-academy.github.io/mascot/)** (reached by scanning the presenter's QR code)
+- **[Car parts: pass or fail — host](https://clutch-academy.github.io/quiz-host/)**
+- **[Car parts: pass or fail — players](https://clutch-academy.github.io/quiz/)** (reached by scanning the host's QR code)
+
+## Car parts: pass or fail
+
+Two photos of the same part, side by side. One is in acceptable condition, one
+isn't. Tap the good one and a green **PASS** lands on the photo you tapped; tap
+the wrong one and it's a red **FAIL**. Four questions, a score at the end, and
+Play again for the next person in the queue.
+
+Built for a stall: people arrive one at a time, play on their own phone, and
+nobody signs in. The host watches a live leaderboard on their own screen.
+
+See **[SETUP.md](SETUP.md)** to run it, change the photos, or rebuild the
+Firebase side.
+
+Run `./build.sh` after editing `quiz.html` or `quiz-host.html` to refresh the
+clean-path copies in `quiz/` and `quiz-host/`.
 
 ## Name the Mascot
 
-The room scans a QR code, submits a name against a 60-second clock, votes
-anonymously, and the winner plus the person who wrote it are revealed.
-
-Submissions and votes are shared across phones, so it needs a backend: one Apps
-Script file bound to a Google Sheet. See **[apps-script/SETUP.md](apps-script/SETUP.md)**.
-
-Run `./build-mascot.sh` after editing `mascot.html` or `mascot-host.html` to refresh
-the clean-path copies in `mascot/` and `mascot-host/`.
+Replaced by the quiz. The pages, the build script and the docs are all recoverable
+from git — `git show 62a2ca9` is the last commit that had them. Its database rules
+were left untouched, so the mascot data in Firebase is still there and a revert
+brings the game straight back.

@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Car parts: pass or fail — spot the part that is in acceptable condition.">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>Car parts: pass or fail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* Clutch brand: lavender canvas, white panels, plum type, Clutch Red for the one
+   thing you're meant to tap. Green and red on the verdict only — that pairing is
+   the point of the game, so it overrides the palette there and nowhere else. */
+:root{
+  --lavender:#F1EDF8; --white:#FFFFFF; --plum:#550E30; --red:#FF464C;
+  --red-2:#F43535; --red-3:#DF0C00; --ink:#191919; --line:#DCDCDC;
+  --grey-1:#F3F3F3; --muted:#6B5A63;
+  --pass:#0E8A43; --fail:#DF0C00;
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:var(--lavender);color:var(--ink);
+  font-family:'Circular','Poppins',Helvetica,Arial,sans-serif;
+  font-size:17px;line-height:1.45;
+  padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px))
+          max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
+  display:flex;flex-direction:column;align-items:center;
+}
+.wrap{width:100%;max-width:900px;margin:0 auto;flex:1;display:flex;flex-direction:column}
+header{text-align:center;padding:6px 0 12px}
+.eyebrow{display:inline-block;background:var(--red);color:#fff;font-size:.66rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;padding:5px 13px;border-radius:999px}
+h1{font-size:clamp(1.4rem,6vw,2rem);margin:10px 0 0;color:var(--plum);font-weight:700;line-height:1.1}
+.sub{color:var(--muted);font-size:.93rem;margin:6px 0 0}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:14px}
+.card h2{margin:0 0 4px;color:var(--plum);font-size:1.18rem;font-weight:700;line-height:1.2}
+.card p{margin:0 0 16px;color:var(--muted);font-size:.93rem}
+label{display:block;font-weight:600;color:var(--plum);font-size:.86rem;margin:0 0 6px}
+input[type=text]{width:100%;font:inherit;font-size:17px;padding:14px 15px;border:1.5px solid var(--line);
+  border-radius:12px;background:var(--white);color:var(--plum);font-weight:500}
+input:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(255,70,76,.16)}
+input::placeholder{color:#B9A9B2;font-weight:400}
+.btn{display:block;width:100%;font:inherit;font-weight:700;font-size:1.02rem;padding:16px;border:0;
+  border-radius:12px;background:var(--red);color:#fff;cursor:pointer;margin-top:14px}
+.btn:hover{background:var(--red-2)}
+.btn:active{background:var(--red-3)}
+.btn[disabled]{background:var(--line);color:#8C8C8C;cursor:default}
+.btn.ghost{background:transparent;color:var(--plum);border:1.5px solid var(--line);font-weight:600}
+.btn.ghost:hover{background:var(--grey-1)}
+.msg{margin-top:12px;padding:11px 13px;border-radius:10px;font-size:.9rem;font-weight:600;display:none}
+.msg.err{display:block;background:#ffebee;color:var(--red-3)}
+
+/* ---- the question ---------------------------------------------------- */
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
+.qnum{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.score{background:var(--plum);color:#fff;font-size:.78rem;font-weight:700;padding:5px 12px;border-radius:999px;
+  white-space:nowrap}
+.bar{height:7px;background:var(--grey-1);border-radius:999px;overflow:hidden;margin:0 0 16px}
+.bar i{display:block;height:100%;background:linear-gradient(to right,#FF464C,#DF0C00);
+  border-radius:999px;transition:width .25s ease}
+.ask{margin:0 0 14px;color:var(--plum);font-size:clamp(1.05rem,3.4vw,1.3rem);font-weight:700;
+  line-height:1.25;text-align:center}
+.ask .part{display:block;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--red-3);margin-bottom:5px}
+
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{position:relative;display:flex;flex-direction:column;padding:0;margin:0;font:inherit;text-align:center;
+  background:var(--white);border:2.5px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;
+  transition:border-color .12s ease,transform .12s ease}
+.opt:hover:not([disabled]){border-color:var(--red);transform:translateY(-2px)}
+.opt:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.opt[disabled]{cursor:default}
+.opt .tag{padding:9px 6px 7px;font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--plum);background:var(--grey-1)}
+.opt .shot{position:relative;background:#000;display:block}
+.opt img{display:block;width:100%;height:clamp(180px,42vh,420px);object-fit:contain;background:#111}
+/* The verdict sits over the photo but never hides it. */
+.verdict{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+  flex-direction:column;gap:2px}
+.opt.answered .verdict{display:flex}
+.verdict .stamp{font-size:clamp(1.6rem,7vw,3rem);font-weight:700;letter-spacing:.06em;color:#fff;
+  padding:10px 22px;border-radius:14px;line-height:1;border:3px solid rgba(255,255,255,.85)}
+.opt.is-pass{border-color:var(--pass)}
+.opt.is-fail{border-color:var(--fail)}
+.opt.is-pass .verdict{background:rgba(14,138,67,.42)}
+.opt.is-fail .verdict{background:rgba(223,12,0,.42)}
+.opt.is-pass .stamp{background:var(--pass)}
+.opt.is-fail .stamp{background:var(--fail)}
+.opt.dimmed{opacity:.62}
+
+.why{margin:14px 0 0;padding:13px 15px;border-radius:12px;font-size:.95rem;font-weight:600;display:none;
+  text-align:center}
+.why.show{display:block}
+.why.ok{background:#E7F5EC;color:#0B6B34}
+.why.no{background:#FFEBEE;color:var(--red-3)}
+
+/* ---- results ---------------------------------------------------------- */
+.final{background:linear-gradient(to bottom,#FF464C,#DF0C00);border-radius:18px;padding:30px 22px;
+  text-align:center;color:#fff;margin-bottom:14px}
+.final .label{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.92}
+.final .pct{font-size:clamp(2.6rem,14vw,4.2rem);font-weight:700;line-height:1;margin:10px 0 4px}
+.final .who{font-size:1rem;font-weight:600;opacity:.95;overflow-wrap:anywhere}
+.tally{display:flex;gap:10px;margin:0 0 14px}
+.tally div{flex:1;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:14px 10px;
+  text-align:center}
+.tally .n{font-size:1.6rem;font-weight:700;color:var(--plum);line-height:1}
+.tally .k{font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+  margin-top:5px}
+.foot{text-align:center;color:var(--muted);font-size:.76rem;padding:8px 0 14px}
+.hide{display:none!important}
+@media (max-width:420px){
+  .opt .tag{font-size:.68rem;letter-spacing:.06em}
+  .card{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Pass or fail</span>
+    <h1>Car parts: pass or fail</h1>
+    <p class="sub" id="sub">Two photos. Tap the part that is good to go.</p>
+  </header>
+
+  <!-- start -->
+  <section id="s-start" class="card">
+    <h2>What should we call you?</h2>
+    <p>Your name goes on the leaderboard the host is watching.</p>
+    <label for="nick">Your name</label>
+    <input id="nick" type="text" maxlength="24" autocomplete="nickname" autocapitalize="words"
+           placeholder="e.g. Arun">
+    <button class="btn" id="startBtn">Start</button>
+    <div class="msg" id="startMsg"></div>
+  </section>
+
+  <!-- play -->
+  <section id="s-play" class="card hide">
+    <div class="topline">
+      <span class="qnum" id="qnum">Question 1 of 1</span>
+      <span class="score" id="score">0 correct</span>
+    </div>
+    <div class="bar"><i id="bar" style="width:0%"></i></div>
+    <p class="ask"><span class="part" id="part">Part</span>Which one is in acceptable condition?</p>
+    <div class="pair">
+      <button class="opt" id="optA" type="button">
+        <span class="tag">Option A</span>
+        <span class="shot">
+          <img id="imgA" alt="">
+          <span class="verdict"><span class="stamp" id="stampA">PASS</span></span>
+        </span>
+      </button>
+      <button class="opt" id="optB" type="button">
+        <span class="tag">Option B</span>
+        <span class="shot">
+          <img id="imgB" alt="">
+          <span class="verdict"><span class="stamp" id="stampB">FAIL</span></span>
+        </span>
+      </button>
+    </div>
+    <div class="why" id="why"></div>
+    <button class="btn hide" id="nextBtn">Next question</button>
+  </section>
+
+  <!-- results -->
+  <section id="s-done" class="hide">
+    <div class="final">
+      <div class="label">Final score</div>
+      <div class="pct" id="pct">0%</div>
+      <div class="who" id="who"></div>
+    </div>
+    <div class="tally">
+      <div><div class="n" id="tCorrect">0</div><div class="k">Correct</div></div>
+      <div><div class="n" id="tWrong">0</div><div class="k">Incorrect</div></div>
+      <div><div class="n" id="tTotal">0</div><div class="k">Questions</div></div>
+    </div>
+    <div class="card">
+      <h2 id="verdictLine">Game complete</h2>
+      <p id="verdictNote">Hand the phone back, or go again.</p>
+      <button class="btn" id="againBtn">Play again</button>
+      <button class="btn ghost" id="newNameBtn">Play as someone else</button>
+    </div>
+  </section>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<script type="module">
+import { QUESTIONS, layOutPlay, grade, percent } from '/quiz-questions.js';
+
+/* The game is the page. Firebase only records what happened, so every write is
+   fire-and-forget: if the database is unreachable, or the rules have not been
+   published yet, the quiz still plays from first tap to final score. */
+
+const el = (id) => document.getElementById(id);
+const SCREENS = ['s-start', 's-play', 's-done'];
+const show = (id) => SCREENS.forEach(s => el(s).classList.toggle('hide', s !== id));
+function note(node, text) {
+  node.className = 'msg' + (text ? ' err' : '');
+  node.textContent = text || '';
+}
+
+let plan = [];          // this play's questions, sides already decided
+let at = 0;             // which question we are on
+let answers = {};       // index -> 'A' | 'B'
+let locked = false;     // this question has been answered
+let nick = '';
+
+/* ---- recording (optional) --------------------------------------------- */
+let rec = null;         // { save(path, value) } once Firebase is up
+let round = '1';
+let playRef = null;
+
+try { nick = localStorage.getItem('quizNick') || ''; } catch (e) {}
+
+function record(path, value) {
+  if (!rec || !playRef) return;
+  rec.put(playRef + '/' + path, value);
+}
+
+/* If Firebase finished connecting after the play began, open the record then. */
+function ensurePlay() {
+  if (!rec || playRef) return;
+  const id = rec.newPlayId(round);
+  playRef = 'quiz/rounds/' + round + '/plays/' + id;
+  const fields = { owner: rec.uid, nick: nick, startedAt: Date.now() };
+  plan.forEach((q, i) => { fields['key/' + i] = q.key; });
+  rec.open(playRef, fields);
+}
+
+/* ---- a play ------------------------------------------------------------ */
+function startPlay() {
+  plan = layOutPlay(QUESTIONS);
+  at = 0; answers = {}; locked = false;
+  show('s-play');
+  playRef = null;
+  ensurePlay();
+  drawQuestion();
+}
+
+function drawQuestion() {
+  const q = plan[at];
+  locked = false;
+  el('qnum').textContent = 'Question ' + (at + 1) + ' of ' + plan.length;
+  el('part').textContent = q.part;
+  el('bar').style.width = ((at) / plan.length * 100) + '%';
+  el('score').textContent = scoreSoFar() + ' correct';
+
+  [['A', 'optA', 'imgA'], ['B', 'optB', 'imgB']].forEach(([slot, btn, img]) => {
+    const b = el(btn), im = el(img);
+    b.classList.remove('answered', 'is-pass', 'is-fail', 'dimmed');
+    b.disabled = false;
+    const photo = slot === 'A' ? q.a : q.b;
+    im.src = photo.src;
+    im.alt = photo.alt;
+  });
+  el('why').className = 'why';
+  el('why').textContent = '';
+  el('nextBtn').classList.add('hide');
+  el('nextBtn').textContent = (at + 1 === plan.length) ? 'See my score' : 'Next question';
+}
+
+function scoreSoFar() {
+  let n = 0;
+  Object.keys(answers).forEach(i => { if (answers[i] === plan[i].key) n++; });
+  return n;
+}
+
+function choose(slot) {
+  if (locked) return;             // one answer per question, no take-backs
+  locked = true;
+  const q = plan[at];
+  answers[at] = slot;
+
+  const right = slot === q.key;
+  const picked = el(slot === 'A' ? 'optA' : 'optB');
+  const other  = el(slot === 'A' ? 'optB' : 'optA');
+  const stamp  = el(slot === 'A' ? 'stampA' : 'stampB');
+
+  stamp.textContent = right ? 'PASS' : 'FAIL';
+  picked.classList.add('answered', right ? 'is-pass' : 'is-fail');
+  other.classList.add('dimmed');
+  picked.disabled = true;
+  other.disabled = true;
+
+  const why = el('why');
+  why.textContent = right ? q.whyPass : q.whyFail;
+  why.className = 'why show ' + (right ? 'ok' : 'no');
+
+  el('score').textContent = scoreSoFar() + ' correct';
+  el('bar').style.width = ((at + 1) / plan.length * 100) + '%';
+  el('nextBtn').classList.remove('hide');
+  el('nextBtn').focus({ preventScroll: true });
+
+  ensurePlay();
+  record('answers/' + at, slot);
+}
+
+function finish() {
+  const key = {};
+  plan.forEach((q, i) => { key[i] = q.key; });
+  const g = grade(answers, key);
+  const p = percent(g.correct, g.total);
+
+  el('pct').textContent = p + '%';
+  el('who').textContent = nick ? nick : '';
+  el('tCorrect').textContent = g.correct;
+  el('tWrong').textContent = g.total - g.correct;
+  el('tTotal').textContent = g.total;
+  el('verdictLine').textContent = g.correct === g.total
+    ? 'Full marks. Every one right.'
+    : 'Game complete';
+  el('verdictNote').textContent = g.correct === g.total
+    ? 'Hand the phone back, or go again.'
+    : 'Go again — the photos swap sides each time.';
+  show('s-done');
+  record('finishedAt', Date.now());
+}
+
+/* ---- wiring ------------------------------------------------------------ */
+el('optA').addEventListener('click', () => choose('A'));
+el('optB').addEventListener('click', () => choose('B'));
+el('nextBtn').addEventListener('click', () => {
+  if (at + 1 >= plan.length) { finish(); return; }
+  at++;
+  drawQuestion();
+});
+el('startBtn').addEventListener('click', () => {
+  const v = el('nick').value.trim();
+  if (!v) { note(el('startMsg'), 'Enter a name first'); return; }
+  nick = v;
+  try { localStorage.setItem('quizNick', nick); } catch (e) {}
+  note(el('startMsg'), '');
+  startPlay();
+});
+el('nick').addEventListener('keydown', e => { if (e.key === 'Enter') el('startBtn').click(); });
+el('againBtn').addEventListener('click', () => startPlay());
+el('newNameBtn').addEventListener('click', () => {
+  show('s-start');
+  el('nick').value = '';
+  el('nick').focus();
+});
+
+/* ---- boot -------------------------------------------------------------- */
+(function boot() {
+  if (nick) el('nick').value = nick;
+  const live = layOutPlay(QUESTIONS).length;
+  el('sub').textContent = live === 1
+    ? 'One pair of photos. Tap the part that is good to go.'
+    : live + ' pairs of photos. Tap the part that is good to go.';
+  el('foot').textContent = 'Clutch Academy';
+  show('s-start');
+  el('nick').focus();
+})();
+
+/* Firebase is attached after the game is already usable. */
+(async function attach() {
+  let mod, auth, db;
+  try {
+    mod  = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js');
+    // named here so the bundle above is the only network dependency
+    auth = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');
+    db   = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js');
+  } catch (e) { return; }                       // offline: the quiz still works
+
+  let cfg;
+  try { cfg = (await import('/firebase-config.js')).firebaseConfig; } catch (e) { return; }
+
+  let app, DB, uid;
+  try {
+    app = db.initializeApp(cfg);
+    DB = mod.getDatabase(app);
+    uid = (await auth.signInAnonymously(auth.getAuth(app))).user.uid;
+  } catch (e) { return; }
+
+  mod.onValue(mod.ref(DB, 'quiz/game/round'), (s) => { round = s.val() || '1'; },
+              () => { /* denied until the rules are published; harmless */ });
+
+  rec = {
+    uid: uid,
+    newPlayId: (r) => mod.push(mod.child(mod.ref(DB), 'quiz/rounds/' + r + '/plays')).key,
+    // A multi-path update, not a set: every field lands at its own path, so the
+    // rules can make each one write-once on its own.
+    open: (base, fields) => { mod.update(mod.ref(DB, base), fields).catch(() => {}); },
+    put:  (path, value)  => { mod.set(mod.ref(DB, path), value).catch(() => {}); }
+  };
+})();
+</script>
+</body>
+</html>

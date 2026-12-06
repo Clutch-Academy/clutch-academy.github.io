@@ -1,55 +1,88 @@
-# Name the Mascot — setup
-
-Everything is already running. This page is here so you can rebuild it, or hand it
-to someone else, without asking me.
+# Car parts: pass or fail — setup
 
 | Page | Who opens it |
 |---|---|
-| <https://clutch-academy.github.io/mascot-host/> | You, on the presentation laptop |
-| <https://clutch-academy.github.io/mascot/> | The room — they get there by scanning your QR |
+| <https://clutch-academy.github.io/quiz-host/> | You, on your own screen |
+| <https://clutch-academy.github.io/quiz/> | Everyone else — they get there by scanning your QR |
 
-**The PIN and the presenter key are not in this repo.** They live in the database at
-`secret/pin` and `secret/hostKey`, and can only be set from the Firebase console
-(Realtime Database → Data). No client can read `secret/hostKey`; only the rules can.
+**The host key is not in this repo.** It lives in the database at `secret/hostKey`
+and can only be set from the Firebase console (Realtime Database → Data). No client
+can read it; only the rules can. It is the same key the mascot game used, so if that
+key has ever been shared around, change it before the event.
+
+## Before the first run
+
+1. Firebase console → **Realtime Database → Rules** → paste `firebase/database.rules.json` → **Publish**.
+   Until this is done, nothing is recorded: the quiz still plays and still scores,
+   but the leaderboard stays empty.
+2. Open the host page, unlock it with the key (once per browser).
+
+That's it. There is no server and no deploy step beyond pushing to `main`.
 
 ## Running it on the day
 
-| What you do | What the room does |
-|---|---|
-| Open the dashboard, unlock it with the key (once per laptop) | — |
-| Project it on the lobby screen | They scan the QR, type a name, and wait |
-| **Start submissions** | 60-second clock on every phone; they type a mascot name and can edit until zero |
-| *(nothing — it's automatic)* | At zero every phone moves itself to voting |
-| **Close voting and reveal** | Winner, vote count, who wrote it, confetti |
-| **New round** | Same QR, same PIN, everyone rejoins |
+- Open the host page. The QR code points at the players' page.
+- Print the QR, or leave the host page on a screen and let people scan it.
+- People type a name, play, and see their score. **Play again** hands it to the next person.
+- **Start a new round** clears the leaderboard. Nothing is deleted — old rounds stay in the database.
 
-- Change the clock under *Round and session controls → Submission seconds* before starting.
-- A tie creates a **runoff** between the tied names. Press *Close voting and reveal* again once the room has voted a second time.
-- Upload the mascot with **Mascot image → choose file**. It's resized to 600px in your
-  browser, so a full-size PNG is fine.
+The leaderboard is sorted by score, then by who finished quickest. *Most missed*
+shows which pairs are catching people out, which is the part worth taking back to L&D.
 
-## Watching it live
+## Changing the questions
 
-Firebase console → **Realtime Database → Data**. Submissions appear as people type them.
-That is the whole database; there is no server.
+Everything lives in `quiz-questions.js`. One entry per pair:
+
+```js
+{
+  id: 'rotors',
+  part: 'Rotors',
+  pass: '/photos/rotors_good.jpg',
+  fail: '/photos/rotors_bad.jpg',
+  passAlt: 'what a screen reader should hear',
+  failAlt: 'what a screen reader should hear',
+  whyPass: 'Correct — ...',
+  whyFail: 'Not quite — ...'
+}
+```
+
+- Two separate photos per question, not one side-by-side image.
+- Put them in `photos/`. Around 900px on the long edge is plenty.
+- The question count, progress bar, scoring and results screen all follow this
+  list. Nothing else needs changing.
+- `enabled: false` keeps a pair in the file but out of the game.
+- Left and right are shuffled per play, so nobody can learn that the answer is
+  always on one side. The answer key follows the photo, not the slot.
+
+**Back lights is currently `enabled: false`** — nobody has confirmed which of its two
+photos passes, so it is held out rather than shipped as a coin toss. Set it to `true`
+once the answer key is confirmed.
 
 ## How it is put together
 
-There is no backend. Both pages talk straight to Firebase Realtime Database over a
-socket, and the security rules are what enforce the game.
+No backend. Both pages talk straight to Firebase Realtime Database, and the rules
+are what enforce the game.
 
 | Rule | How it is enforced |
 |---|---|
-| One name each | `myEntry/<uid>` is write-once |
-| One vote each | the vote node cannot be overwritten |
-| No voting for yourself | rule compares against `entryOwner`, which players cannot read |
-| No late submissions | checked against Firebase's clock, not a phone's |
-| Nicknames, authorship, tallies | readable only by the presenter, including after the reveal |
-| Presenter actions | only a device that has written the key to `hostClaims/<uid>` |
+| One answer per question | each `answers/<n>` is write-once |
+| A play belongs to one browser | every field checks `owner` against the signed-in uid |
+| Nobody edits a finished play | `finishedAt` is write-once |
+| Only the host sees the leaderboard | `plays` is readable only with a `hostClaims` entry |
+| Only the host clears a round | `quiz/game` is host-write |
 
-The round also closes on the server clock derived from `startedAt`, so if the presenter
-laptop sleeps or drops wifi mid-round the game still advances on every phone. The
-Start and Close buttons are hints, not the thing holding it together.
+**The quiz works with the database down.** Firebase is attached after the page is
+already playable, and every write is fire-and-forget. Flaky stall wifi costs you
+leaderboard rows, never a game.
+
+## Known limits
+
+- **Scores are reported by the phone.** The answer key is in the page, because the
+  PASS/FAIL has to land the instant someone taps. Somebody reading the JavaScript
+  could submit a perfect round. It stops a casual cheat, not a determined one.
+- **One browser is one player.** Anonymous sign-in is per browser profile, so the
+  same phone replaying shows up as separate plays under whatever name is typed.
+- **Names are not unique.** Two people called Dave appear twice on the board.
 
 ## Rebuilding the Firebase side from scratch
 
@@ -58,30 +91,10 @@ Start and Close buttons are hints, not the thing holding it together.
 3. **Rules** tab → paste `firebase/database.rules.json` → **Publish**.
 4. **Build → Authentication → Sign-in method → Anonymous → Enable.**
 5. **Project settings → Your apps → Web (`</>`)** → register → copy the `firebaseConfig`
-   into `mascot-config.js`. That file is public on purpose; the rules are the protection.
-
-To change the PIN or the presenter key, edit `secret/pin` or `secret/hostKey` in the
-Firebase console Data tab. Nothing in this repo changes and nothing redeploys.
+   into `firebase-config.js`. That file is public on purpose; the rules are the protection.
+6. Set `secret/hostKey` in the Data tab.
 
 ## Changing the pages
 
-Edit `mascot.html` or `mascot-host.html`, run `./build-mascot.sh` to refresh the
-clean-path copies, then push. GitHub Pages picks it up in a minute or two. There is no
-deploy step and no versions to manage.
-
-## Known limits
-
-- **Pick a real presenter key.** Anyone with it can drive the game. It is never in this
-  repo, so it only leaks if you share it. Don't reuse a password you use elsewhere.
-- **The PIN is public by design** — it is projected on screen. It only stops passers-by,
-  not a determined person.
-- **Two browsers on one phone are two players.** Anonymous sign-in is per browser
-  profile, so someone determined could vote twice. Joining locks once voting opens,
-  which is the practical mitigation.
-- **Nicknames must be unique** for the reveal to name the right person.
-
-## The old version
-
-Before this, the backend was Google Apps Script with a Sheet. It worked but a single
-poll took 1.9–8.8s, so phones lagged seconds behind the screen. It is recoverable at
-the git tag `apps-script-fallback` if it is ever needed.
+Edit `quiz.html` or `quiz-host.html`, run `./build.sh` to refresh the clean-path
+copies, then push. GitHub Pages picks it up in a minute or two.

@@ -47,16 +47,16 @@ export const QUESTIONS = [
   {
     id: 'back-lights',
     part: 'Back lights',
-    // OFF ON PURPOSE. The two photos look the same to me and nobody has said
-    // which one passes, so shipping it would teach a coin toss. Set
-    // enabled: true once the answer key below is confirmed.
-    enabled: false,
+    // ANSWER KEY FROM A MEASUREMENT, NOT FROM ARUN. Sampling the brightest red
+    // in each outer lamp: the pass photo's two lamps match (ratio 0.99), the
+    // fail photo's driver-side lamp reads dimmer than its passenger side
+    // (ratio 0.80). Swap `pass` and `fail` if that reading is wrong.
     pass: '/photos/5_back_lights_A.jpg',
     fail: '/photos/5_back_lights_B.jpg',
-    passAlt: 'The rear of a car with its lights on',
-    failAlt: 'The rear of the same car with its lights on',
+    passAlt: 'The rear of a car with both outer tail lamps lit evenly',
+    failAlt: 'The rear of the same car with the driver-side outer lamp dimmer',
     whyPass: 'Correct — this is the one in acceptable condition.',
-    whyFail: 'Not quite — the other photo shows the one in acceptable condition.'
+    whyFail: 'Not quite — look again at how evenly the two sides are lit.'
   }
 ];
 

@@ -25,11 +25,12 @@ export const QUESTIONS = [
   {
     id: 'control-arms',
     part: 'Control arms',
-    // ANSWER KEY NOT CONFIRMED BY ARUN. Swap `pass` and `fail` if it is backwards.
-    pass: '/photos/2_control_arms_A.jpg',
-    fail: '/photos/2_control_arms_B.jpg',
-    passAlt: 'A control arm photographed off the car',
-    failAlt: 'A control arm photographed installed on the vehicle',
+    // Answer key confirmed by Arun 2026-12-08: the installed arm passes, the
+    // removed arm with the worn bushing fails.
+    pass: '/photos/2_control_arms_B.jpg',
+    fail: '/photos/2_control_arms_A.jpg',
+    passAlt: 'A control arm photographed installed on the vehicle',
+    failAlt: 'A control arm photographed off the car, with a worn bushing',
     whyPass: 'Correct — this is the part in acceptable condition.',
     whyFail: 'Not quite — the other photo shows the acceptable part.'
   },
